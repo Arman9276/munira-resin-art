@@ -1,0 +1,13 @@
+Munira Resin Art website source code
+Copyright (C) 2026 Munira Resin Art
+
+SPDX-License-Identifier: AGPL-3.0-only
+Modified for this AGPL-3.0-only release on 2026-12-03.
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU Affero General Public License as published by the Free Software Foundation, version 3 only.
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero General Public License for more details.
+
+You should have received a copy of the GNU Affero General Public License along with this program. If not, see <https://www.gnu.org/licenses/>.
+
+The source-code access URL shown by the website is configured using NEXT_PUBLIC_SOURCE_CODE_URL. Before public deployment, point it to the publicly accessible source repository or archive for the exact deployed version.
