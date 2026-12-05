@@ -344,7 +344,7 @@ unless you intentionally want to delete database data.
 
 ---
 
-## 2. Container Image Optimization (Day 35)
+## 2. Container Image Optimization
 
 Three image builds were compared:
 
