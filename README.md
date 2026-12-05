@@ -249,3 +249,134 @@ npm run build      # production build
 npm run start      # run the production build
 npx drizzle-kit push   # (optional) apply schema changes
 ```
+
+---
+
+## 1. Run with Podman Compose
+
+This project uses a multi-stage container build and a prebuilt
+image published on Docker Hub.
+
+### Technology
+
+- Podman
+- Podman Compose
+- Next.js 16
+- Node.js 26
+- PostgreSQL 16
+- Redis 7
+- Alpine Linux
+
+### Pull the application image
+
+```bash
+podman pull docker.io/arman9276/munira-resin-art:0.1.0
+```
+
+### Configure environment variables
+
+Create your local environment file:
+
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and configure your database credentials,
+admin account, email and WhatsApp settings.
+
+For Podman Compose, the database hostname must be `db`,
+not `localhost`.
+
+Example:
+
+```env
+DATABASE_URL=postgresql://postgres:YOUR_PASSWORD@db:5432/app_db
+REDIS_URL=redis://cache:6379
+```
+
+Keep the actual `.env` file private. Never commit it to Git.
+
+### Validate the Compose configuration
+
+```bash
+podman compose config
+```
+
+### Start all services
+
+```bash
+podman compose pull
+podman compose up -d
+```
+
+### Check running containers
+
+```bash
+podman compose ps
+```
+
+### View application logs
+
+```bash
+podman compose logs -f web
+```
+
+### Open the application
+
+- Website: http://localhost:3000
+- Admin dashboard: http://localhost:3000/admin
+
+### Test application health
+
+```bash
+curl -i http://localhost:3000/api/health
+```
+
+### Stop services
+
+```bash
+podman compose down
+```
+
+The PostgreSQL data is stored in the named
+`postgres_data` volume. Avoid `podman compose down -v`
+unless you intentionally want to delete database data.
+
+---
+
+## 2. Container Image Optimization (Day 35)
+
+Three image builds were compared:
+
+| Build | Image Size |
+|---|---:|
+| Single-stage | 914.55 MiB |
+| Multi-stage | 282.84 MiB |
+| Optimized Alpine | 213.77 MiB |
+
+The optimized image achieved approximately 76.63%
+size reduction compared with the original single-stage image.
+
+Best practices implemented:
+
+- Multi-stage container builds
+- Next.js standalone output
+- Minimal Alpine runtime
+- Non-root application user
+- Specific base image tags
+- Reduced runtime dependencies
+
+### Docker Hub
+
+Repository:
+
+https://hub.docker.com/r/arman9276/munira-resin-art
+
+Current development image:
+
+```bash
+podman pull docker.io/arman9276/munira-resin-art:0.1.0
+```
+
+The project is currently under development and is
+not a production release.
