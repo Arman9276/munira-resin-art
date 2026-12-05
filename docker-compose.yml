@@ -1,0 +1,86 @@
+
+services:
+  # Next.js Web Application
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: localhost/munira-resin-art:day34
+
+    ports:
+      - "3000"
+
+    env_file:
+      - .env
+
+    environment:
+      NODE_ENV: production
+      PORT: "3000"
+      HOSTNAME: "0.0.0.0"
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/app_db
+      REDIS_URL: redis://cache:6379
+
+    depends_on:
+      db:
+        condition: service_healthy
+      cache:
+        condition: service_started
+
+    networks:
+      - resin-network
+
+    labels:
+      com.munira.project: "resin-art"
+      com.munira.service: "web"
+      com.munira.day: "34"
+
+  # PostgreSQL Database
+  db:
+    image: docker.io/library/postgres:16-alpine
+    restart: always
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: app_db
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d app_db"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+
+    networks:
+      - resin-network
+
+    labels:
+      com.munira.project: "resin-art"
+      com.munira.service: "database"
+      com.munira.day: "34"
+
+  # Redis Cache
+  cache:
+    image: docker.io/library/redis:7-alpine
+
+    networks:
+      - resin-network
+
+    labels:
+      com.munira.project: "resin-art"
+      com.munira.service: "cache"
+      com.munira.day: "34"
+
+# Named Volume
+volumes:
+  postgres_data:
+    name: postgres_data
+
+# Custom Network
+networks:
+  resin-network:
+    name: resin-network
+    driver: bridge

@@ -1,0 +1,52 @@
+
+# ======================================
+# Stage 1: Dependencies
+# ======================================
+FROM node:26.14.0-alpine3.24 AS deps
+
+WORKDIR /app
+
+COPY package.json package-lock.json ./
+
+RUN npm ci
+
+
+# ======================================
+# Stage 2: Build application
+# ======================================
+FROM node:26.14.0-alpine3.24 AS builder
+
+WORKDIR /app
+
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+
+ENV NODE_ENV=production
+
+# Build and prepare standalone output in one RUN
+RUN DATABASE_URL=postgresql://postgres:postgres@localhost:5432/app_db npm run build \
+    && mkdir -p .next/standalone/public .next/standalone/.next/static \
+    && cp -R public/. .next/standalone/public/ \
+    && cp -R .next/static/. .next/standalone/.next/static/
+
+
+# ======================================
+# Stage 3: Production runtime
+# ======================================
+FROM node:26.14.0-alpine3.24 AS runner
+
+WORKDIR /app
+
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+
+# Copy all required runtime files in one layer
+COPY --from=builder --chown=node:node /app/.next/standalone/ ./
+
+# Run as non-root
+USER node
+
+EXPOSE 3000
+
+CMD ["node", "server.js"]
